@@ -45,6 +45,7 @@ builder.Services.AddSession(options =>
 // Registrar servicios personalizados
 builder.Services.AddScoped<ICacheService, CacheService>();
 builder.Services.AddScoped<ISessionService, SessionService>();
+builder.Services.AddScoped<IRoleInitializationService, RoleInitializationService>();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddControllersWithViews();
@@ -69,8 +70,21 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapRazorPages();
+
+// Rutas para áreas
+app.MapControllerRoute(
+    name: "areas",
+    pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
+
+// Inicializar roles y usuarios
+using (var scope = app.Services.CreateScope())
+{
+    var roleInitService = scope.ServiceProvider.GetRequiredService<IRoleInitializationService>();
+    await roleInitService.InitializeRolesAsync();
+}
 
 app.Run();

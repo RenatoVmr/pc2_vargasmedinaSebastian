@@ -1,0 +1,153 @@
+@model IEnumerable<pc2_vargasmedinaRenatoSebastian.Models.Visita>
+
+@{
+    ViewData["Title"] = "Agenda del Día";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="display-5">
+        <i class="fas fa-calendar-day text-primary"></i> Agenda del Día
+    </h1>
+    <div class="badge bg-primary fs-6">
+        @ViewBag.FechaActual.ToString("dddd, dd MMMM yyyy")
+    </div>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle"></i> @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-circle"></i> @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-12">
+        @if (Model.Any())
+        {
+            <div class="row">
+                @foreach (var visita in Model)
+                {
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card h-100 @(visita.Estado == pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Cancelada ? "border-danger" : 
+                                                visita.Estado == pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Confirmada ? "border-success" : "")">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-clock"></i> @visita.FechaInicio.ToString("HH:mm")
+                                </h6>
+                                @switch (visita.Estado)
+                                {
+                                    case pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Solicitada:
+                                        <span class="badge bg-primary">Solicitada</span>
+                                        break;
+                                    case pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Confirmada:
+                                        <span class="badge bg-success">Confirmada</span>
+                                        break;
+                                    case pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Cancelada:
+                                        <span class="badge bg-danger">Cancelada</span>
+                                        break;
+                                }
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-2">
+                                    <i class="fas fa-user text-primary"></i>
+                                    <strong>@visita.Usuario.Email</strong>
+                                    <br>
+                                    <small class="text-muted">Usuario ID: @visita.UsuarioId</small>
+                                </div>
+                                
+                                <div class="mb-2">
+                                    <i class="fas fa-home text-success"></i>
+                                    <strong>@visita.Inmueble.Codigo</strong>
+                                    <br>
+                                    <small class="text-muted">@visita.Inmueble.Direccion</small>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(visita.Notas))
+                                {
+                                    <div class="mb-2">
+                                        <i class="fas fa-sticky-note text-warning"></i>
+                                        <small>@visita.Notas</small>
+                                    </div>
+                                }
+                            </div>
+                            <div class="card-footer">
+                                @if (visita.Estado == pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Solicitada)
+                                {
+                                    <div class="btn-group w-100" role="group">
+                                        <button class="btn btn-sm btn-outline-warning" 
+                                                onclick="cambiarEstado(@visita.Id, 'Confirmada')">
+                                            <i class="fas fa-check"></i> Confirmar
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                onclick="cambiarEstado(@visita.Id, 'Cancelada')">
+                                            <i class="fas fa-times"></i> Cancelar
+                                        </button>
+                                    </div>
+                                }
+                                else if (visita.Estado == pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Confirmada)
+                                {
+                                    <div class="btn-group w-100" role="group">
+                                        <button class="btn btn-sm btn-outline-success" 
+                                                onclick="cambiarEstado(@visita.Id, 'Completada')">
+                                            <i class="fas fa-check-double"></i> Completar
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger" 
+                                                onclick="cambiarEstado(@visita.Id, 'Cancelada')">
+                                            <i class="fas fa-times"></i> Cancelar
+                                        </button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <small class="text-muted">
+                                        <i class="fas fa-info-circle"></i> 
+                                        Visita @visita.Estado.ToString().ToLower()
+                                    </small>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No hay visitas programadas para hoy</h4>
+                <p class="text-muted">Todas las visitas programadas aparecerán aquí</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> Volver al Dashboard
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Formulario oculto para cambios de estado -->
+<form id="estadoForm" method="post" asp-action="CambiarEstado" style="display: none;">
+    @Html.AntiForgeryToken()
+    <input type="hidden" id="visitaId" name="id" />
+    <input type="hidden" id="nuevoEstado" name="nuevoEstado" />
+</form>
+
+@section Scripts {
+    <script>
+        function cambiarEstado(visitaId, estado) {
+            if (confirm(`¿Está seguro de que desea cambiar el estado de la visita a "${estado}"?`)) {
+                document.getElementById('visitaId').value = visitaId;
+                document.getElementById('nuevoEstado').value = estado;
+                document.getElementById('estadoForm').submit();
+            }
+        }
+    </script>
+}

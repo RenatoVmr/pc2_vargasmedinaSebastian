@@ -1,0 +1,166 @@
+@model IEnumerable<pc2_vargasmedinaRenatoSebastian.Models.Reserva>
+
+@{
+    ViewData["Title"] = "Gestión de Reservas";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="display-5">
+        <i class="fas fa-bookmark text-primary"></i> Gestión de Reservas
+    </h1>
+    <div class="badge bg-info fs-6">
+        Total: @Model.Count() reservas
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>
+                                <i class="fas fa-home"></i>
+                                Inmueble
+                            </th>
+                            <th>
+                                <i class="fas fa-user"></i>
+                                Cliente
+                            </th>
+                            <th>
+                                <i class="fas fa-calendar-plus"></i>
+                                Fecha Reserva
+                            </th>
+                            <th>
+                                <i class="fas fa-calendar-times"></i>
+                                Fecha Expiración
+                            </th>
+                            <th>
+                                <i class="fas fa-tag"></i>
+                                Estado
+                            </th>
+                            <th>
+                                <i class="fas fa-clock"></i>
+                                Tiempo Restante
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var tiempoRestante = item.FechaExpiracion - DateTime.Now;
+                            var estaExpirada = DateTime.Now > item.FechaExpiracion;
+                            var expiraSoon = tiempoRestante.TotalHours < 6 && !estaExpirada;
+                            
+                            <tr class="@(estaExpirada ? "table-danger" : expiraSoon ? "table-warning" : "")">
+                                <td>
+                                    <strong>@Html.DisplayFor(modelItem => item.Inmueble.Codigo)</strong>
+                                    <br>
+                                    <small class="text-muted">@Html.DisplayFor(modelItem => item.Inmueble.Direccion)</small>
+                                    <br>
+                                    <span class="badge bg-success">
+                                        $@item.Inmueble.Precio.ToString("N0")
+                                    </span>
+                                </td>
+                                <td>
+                                    @Html.DisplayFor(modelItem => item.Usuario.Email)
+                                    <br>
+                                    <small class="text-muted">
+                                        <i class="fas fa-user"></i>
+                                        Usuario ID: @item.UsuarioId
+                                    </small>
+                                </td>
+                                <td>
+                                    <strong>@item.FechaCreacion.ToString("dd/MM/yyyy")</strong>
+                                    <br>
+                                    <small class="text-muted">@item.FechaCreacion.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    <strong>@item.FechaExpiracion.ToString("dd/MM/yyyy")</strong>
+                                    <br>
+                                    <small class="text-muted">@item.FechaExpiracion.ToString("HH:mm")</small>
+                                </td>
+                                <td>
+                                    @if (estaExpirada)
+                                    {
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times"></i> Expirada
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check"></i> Activa
+                                        </span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (estaExpirada)
+                                    {
+                                        <span class="text-danger">
+                                            <i class="fas fa-exclamation-triangle"></i>
+                                            Expirada
+                                        </span>
+                                    }
+                                    else if (!estaExpirada)
+                                    {
+                                        if (tiempoRestante.TotalDays >= 1)
+                                        {
+                                            <span class="text-success">
+                                                <i class="fas fa-calendar-day"></i>
+                                                @((int)tiempoRestante.TotalDays) días
+                                            </span>
+                                        }
+                                        else if (tiempoRestante.TotalHours >= 1)
+                                        {
+                                            <span class="@(tiempoRestante.TotalHours < 6 ? "text-warning" : "text-info")">
+                                                <i class="fas fa-clock"></i>
+                                                @((int)tiempoRestante.TotalHours) horas
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">
+                                                <i class="fas fa-hourglass-end"></i>
+                                                @((int)tiempoRestante.TotalMinutes) min
+                                            </span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="fas fa-bookmark fa-3x text-muted mb-3"></i>
+                <h4 class="text-muted">No hay reservas registradas</h4>
+                <p class="text-muted">Las reservas de los clientes aparecerán aquí</p>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-primary">
+                    <i class="fas fa-arrow-left"></i> Volver al Dashboard
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.Any(r => (r.FechaExpiracion - DateTime.Now).TotalHours < 6 && r.FechaExpiracion > DateTime.Now))
+{
+    <div class="alert alert-warning mt-3" role="alert">
+        <h5 class="alert-heading">
+            <i class="fas fa-exclamation-triangle"></i> Reservas por Expirar
+        </h5>
+        <p class="mb-0">
+            Hay reservas que expiran en las próximas 6 horas. Considere contactar a los clientes para recordarles sobre su reserva.
+        </p>
+    </div>
+}

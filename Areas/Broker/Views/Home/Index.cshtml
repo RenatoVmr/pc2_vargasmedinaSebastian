@@ -1,0 +1,193 @@
+@model pc2_vargasmedinaRenatoSebastian.Areas.Broker.Controllers.BrokerDashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="display-4">
+        <i class="fas fa-tachometer-alt text-primary"></i> Dashboard Broker
+    </h1>
+    <div class="text-muted">
+        <i class="fas fa-calendar-day"></i> @DateTime.Now.ToString("dddd, dd MMMM yyyy")
+    </div>
+</div>
+
+<div class="row">
+    <!-- Estadísticas principales -->
+    <div class="col-md-4 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Inmuebles Activos</h5>
+                        <h2>@Model.InmueblesActivos</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-home fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Visitas Hoy</h5>
+                        <h2>@Model.VisitasHoy</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-day fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Reservas Activas</h5>
+                        <h2>@Model.ReservasActivas</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-bookmark fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Próximas visitas de hoy -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock text-primary"></i> Visitas del Día
+                </h5>
+                <a asp-controller="Visitas" asp-action="Agenda" class="btn btn-sm btn-outline-primary">
+                    Ver Agenda Completa
+                </a>
+            </div>
+            <div class="card-body">
+                @if (Model.VisitasDelDia != null && Model.VisitasDelDia.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Hora</th>
+                                    <th>Cliente</th>
+                                    <th>Inmueble</th>
+                                    <th>Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var visita in Model.VisitasDelDia)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@visita.FechaInicio.ToString("HH:mm")</strong>
+                                        </td>
+                                        <td>
+                                            <i class="fas fa-user text-muted"></i>
+                                            @visita.Usuario.Email
+                                            <br><small class="text-muted">Usuario ID: @visita.UsuarioId</small>
+                                        </td>
+                                        <td>
+                                            <strong>@visita.Inmueble.Codigo</strong>
+                                            <br><small class="text-muted">@visita.Inmueble.Direccion</small>
+                                        </td>
+                                        <td>
+                                            @switch (visita.Estado)
+                                            {
+                                                case pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Solicitada:
+                                                    <span class="badge bg-primary">Solicitada</span>
+                                                    break;
+                                                case pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Confirmada:
+                                                    <span class="badge bg-success">Confirmada</span>
+                                                    break;
+                                                case pc2_vargasmedinaRenatoSebastian.Models.EstadoVisita.Cancelada:
+                                                    <span class="badge bg-danger">Cancelada</span>
+                                                    break;
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-times fa-3x text-muted mb-3"></i>
+                        <h5 class="text-muted">No hay visitas programadas para hoy</h5>
+                        <p class="text-muted">Las próximas visitas aparecerán aquí</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Acciones rápidas y reservas por expirar -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt text-warning"></i> Acciones Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a asp-controller="Inmuebles" asp-action="Crear" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nuevo Inmueble
+                    </a>
+                    <a asp-controller="Visitas" asp-action="Agenda" class="btn btn-success">
+                        <i class="fas fa-calendar-day"></i> Ver Agenda Hoy
+                    </a>
+                    <a asp-controller="Inmuebles" asp-action="Index" class="btn btn-info">
+                        <i class="fas fa-list"></i> Gestionar Inmuebles
+                    </a>
+                    <a asp-controller="Visitas" asp-action="Index" class="btn btn-warning">
+                        <i class="fas fa-calendar-check"></i> Todas las Visitas
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reservas por expirar -->
+        <div class="card mt-3">
+            <div class="card-header">
+                <h6 class="mb-0">
+                    <i class="fas fa-exclamation-triangle text-warning"></i> Reservas por Expirar
+                </h6>
+            </div>
+            <div class="card-body">
+                @if (Model.ReservasPorExpirar != null && Model.ReservasPorExpirar.Any())
+                {
+                    @foreach (var reserva in Model.ReservasPorExpirar)
+                    {
+                        <div class="alert alert-warning alert-sm mb-2">
+                            <strong>@reserva.Inmueble.Codigo</strong>
+                            <br>
+                            <small>Expira: @reserva.FechaExpiracion.ToString("HH:mm")</small>
+                            <br>
+                            <small>Cliente: @reserva.Usuario.Email</small>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted text-center">No hay reservas por expirar</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
