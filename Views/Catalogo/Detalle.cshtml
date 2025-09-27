@@ -63,14 +63,27 @@
                     <div class="d-grid gap-2">
                         @if (User.Identity.IsAuthenticated)
                         {
-                            <a asp-controller="Visita" asp-action="Agendar" asp-route-inmuebleId="@Model.Id" 
+                            <a asp-controller="Visitas" asp-action="Agendar" asp-route-inmuebleId="@Model.Id" 
                                class="btn btn-primary btn-lg">
                                 <i class="fas fa-calendar-plus me-2"></i>Agendar visita
                             </a>
-                            <a asp-controller="Reserva" asp-action="Reservar" asp-route-inmuebleId="@Model.Id" 
-                               class="btn btn-outline-success btn-lg">
-                                <i class="fas fa-bookmark me-2"></i>Reservar ahora
-                            </a>
+                            
+                            @if (!(bool)ViewBag.TieneReservaActiva)
+                            {
+                                <form asp-controller="Reservas" asp-action="Reservar" method="post" class="d-inline">
+                                    <input type="hidden" name="inmuebleId" value="@Model.Id" />
+                                    <button type="submit" class="btn btn-outline-success btn-lg w-100">
+                                        <i class="fas fa-bookmark me-2"></i>Reservar ahora (48h)
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <div class="alert alert-warning text-center">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    Este inmueble ya tiene una reserva activa
+                                </div>
+                            }
                         }
                         else
                         {

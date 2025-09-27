@@ -1,0 +1,87 @@
+@model pc2_vargasmedinaRenatoSebastian.Models.ResultadoOperacionViewModel
+
+@{
+    ViewData["Title"] = Model.TipoOperacion == "visita" ? "Visita Agendada" : "Reserva Confirmada";
+}
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            @if (Model.Exitoso)
+            {
+                <div class="card border-success">
+                    <div class="card-header bg-success text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-check-circle"></i> 
+                            @(Model.TipoOperacion == "visita" ? "¡Visita Agendada Exitosamente!" : "¡Reserva Confirmada!")
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-success">
+                            <h5><i class="fas fa-home"></i> @Model.InmuebleTitulo</h5>
+                            <p class="mb-0">@Model.Mensaje</p>
+                        </div>
+
+                        @if (Model.TipoOperacion == "visita")
+                        {
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle"></i> Próximos pasos:</h6>
+                                <ul class="mb-0">
+                                    <li>Tu solicitud de visita ha sido registrada con el ID: <strong>#@Model.VisitaId</strong></li>
+                                    <li>El asesor te contactará para confirmar la cita</li>
+                                    <li>Recuerda llegar puntual a la fecha agendada</li>
+                                    <li>Lleva tu documento de identidad</li>
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning">
+                                <h6><i class="fas fa-clock"></i> Información de tu reserva:</h6>
+                                <ul class="mb-0">
+                                    <li>Tu reserva ID: <strong>#@Model.ReservaId</strong></li>
+                                    <li>Tienes <strong>48 horas</strong> para completar la documentación</li>
+                                    <li>Durante este tiempo, nadie más puede reservar este inmueble</li>
+                                    <li>Contacta al asesor para continuar con el proceso</li>
+                                </ul>
+                            </div>
+                        }
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a asp-controller="Catalogo" asp-action="Detalle" asp-route-id="@Model.InmuebleId" 
+                               class="btn btn-outline-primary me-md-2">
+                                <i class="fas fa-eye"></i> Ver Inmueble
+                            </a>
+                            <a asp-controller="Catalogo" asp-action="Index" 
+                               class="btn btn-primary">
+                                <i class="fas fa-search"></i> Seguir Buscando
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card border-danger">
+                    <div class="card-header bg-danger text-white">
+                        <h3 class="mb-0">
+                            <i class="fas fa-exclamation-triangle"></i> Error en la Operación
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-danger">
+                            <p class="mb-0">@Model.Mensaje</p>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                            <a asp-controller="Catalogo" asp-action="Detalle" asp-route-id="@Model.InmuebleId" 
+                               class="btn btn-primary">
+                                <i class="fas fa-arrow-left"></i> Volver al Inmueble
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

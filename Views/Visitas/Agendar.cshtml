@@ -1,0 +1,114 @@
+@model pc2_vargasmedinaRenatoSebastian.Models.AgendarVisitaViewModel
+
+@{
+    ViewData["Title"] = "Agendar Visita";
+}
+
+<div class="container">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Inicio</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Catalogo" asp-action="Index">Catálogo</a></li>
+            <li class="breadcrumb-item"><a asp-controller="Catalogo" asp-action="Detalle" asp-route-id="@Model.InmuebleId">@Model.InmuebleTitulo</a></li>
+            <li class="breadcrumb-item active" aria-current="page">Agendar Visita</li>
+        </ol>
+    </nav>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="mb-0">
+                        <i class="fas fa-calendar-plus"></i> Agendar Visita
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <h5><i class="fas fa-home"></i> @Model.InmuebleTitulo</h5>
+                        <p class="mb-0"><i class="fas fa-map-marker-alt"></i> @Model.InmuebleDireccion</p>
+                    </div>
+
+                    <form asp-controller="Visitas" asp-action="Agendar" method="post">
+                        <input asp-for="InmuebleId" type="hidden" />
+                        <input asp-for="InmuebleTitulo" type="hidden" />
+                        <input asp-for="InmuebleDireccion" type="hidden" />
+
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="FechaInicio" class="form-label">
+                                        <i class="fas fa-calendar-alt"></i> @Html.DisplayNameFor(m => m.FechaInicio)
+                                    </label>
+                                    <input asp-for="FechaInicio" 
+                                           type="datetime-local" 
+                                           class="form-control" 
+                                           min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                                    <span asp-validation-for="FechaInicio" class="text-danger"></span>
+                                    <small class="form-text text-muted">Horario laboral: 08:00 - 19:00</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group mb-3">
+                                    <label asp-for="FechaFin" class="form-label">
+                                        <i class="fas fa-calendar-alt"></i> @Html.DisplayNameFor(m => m.FechaFin)
+                                    </label>
+                                    <input asp-for="FechaFin" 
+                                           type="datetime-local" 
+                                           class="form-control" 
+                                           min="@DateTime.Now.ToString("yyyy-MM-ddTHH:mm")" />
+                                    <span asp-validation-for="FechaFin" class="text-danger"></span>
+                                    <small class="form-text text-muted">Debe ser posterior al inicio</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Notas" class="form-label">
+                                <i class="fas fa-sticky-note"></i> @Html.DisplayNameFor(m => m.Notas)
+                            </label>
+                            <textarea asp-for="Notas" 
+                                      class="form-control" 
+                                      rows="3" 
+                                      placeholder="Información adicional sobre la visita (opcional)"></textarea>
+                            <span asp-validation-for="Notas" class="text-danger"></span>
+                        </div>
+
+                        <div class="alert alert-warning">
+                            <h6><i class="fas fa-info-circle"></i> Información importante:</h6>
+                            <ul class="mb-0">
+                                <li>Las visitas solo se pueden agendar en horario laboral (08:00 - 19:00)</li>
+                                <li>No se permite solapamiento de horarios con otras visitas</li>
+                                <li>Recibirás confirmación una vez agendada la visita</li>
+                            </ul>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a asp-controller="Catalogo" asp-action="Detalle" asp-route-id="@Model.InmuebleId" 
+                               class="btn btn-secondary me-md-2">
+                                <i class="fas fa-arrow-left"></i> Cancelar
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-calendar-check"></i> Agendar Visita
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    
+    <script>
+        // Sincronizar fechas automáticamente
+        document.getElementById('FechaInicio').addEventListener('change', function() {
+            const fechaInicio = new Date(this.value);
+            const fechaFin = new Date(fechaInicio.getTime() + (60 * 60 * 1000)); // +1 hora
+            document.getElementById('FechaFin').value = fechaFin.toISOString().slice(0, 16);
+        });
+    </script>
+}

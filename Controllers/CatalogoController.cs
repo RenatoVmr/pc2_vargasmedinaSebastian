@@ -106,6 +106,12 @@ namespace pc2_vargasmedinaRenatoSebastian.Controllers
                 return NotFound();
             }
 
+            // Verificar si tiene reserva activa
+            var tieneReservaActiva = await _context.Reservas
+                .AnyAsync(r => r.InmuebleId == id && r.FechaExpiracion > DateTime.Now);
+
+            ViewBag.TieneReservaActiva = tieneReservaActiva;
+
             return View(inmueble);
         }
     }
