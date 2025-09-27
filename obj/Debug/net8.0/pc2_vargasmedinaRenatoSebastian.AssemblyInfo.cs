@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("pc2_vargasmedinaRenatoSebastian")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+14c66b4e22917869cec010b816af52c0ffe18b26")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+604534627b48dd9a6578272385722c4e44eb0544")]
 [assembly: System.Reflection.AssemblyProductAttribute("pc2_vargasmedinaRenatoSebastian")]
 [assembly: System.Reflection.AssemblyTitleAttribute("pc2_vargasmedinaRenatoSebastian")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

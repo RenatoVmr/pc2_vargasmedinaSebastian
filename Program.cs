@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using pc2_vargasmedinaRenatoSebastian.Data;
+using pc2_vargasmedinaRenatoSebastian.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -23,6 +24,29 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
     .AddRoles<IdentityRole>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
 
+// Configurar Redis
+var redisConnectionString = builder.Configuration.GetConnectionString("Redis__ConnectionString") 
+    ?? builder.Configuration.GetValue<string>("Redis:ConnectionString") 
+    ?? "localhost:6379";
+
+builder.Services.AddStackExchangeRedisCache(options =>
+{
+    options.Configuration = redisConnectionString;
+});
+
+// Configurar sesiones
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+});
+
+// Registrar servicios personalizados
+builder.Services.AddScoped<ICacheService, CacheService>();
+builder.Services.AddScoped<ISessionService, SessionService>();
+builder.Services.AddHttpContextAccessor();
+
 builder.Services.AddControllersWithViews();
 
 var app = builder.Build();
@@ -38,6 +62,8 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseRouting();
+
+app.UseSession(); // Importante: debe ir antes de UseAuthentication
 
 app.UseAuthentication();
 app.UseAuthorization();

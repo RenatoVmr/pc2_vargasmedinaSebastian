@@ -131,3 +131,6 @@ C:\Users\rs_va\OneDrive\Desktop\pc2_vargasmedinaRenatoSebastian\obj\Debug\net8.0
 C:\Users\rs_va\OneDrive\Desktop\pc2_vargasmedinaRenatoSebastian\obj\Debug\net8.0\pc2_vargasmedinaRenatoSebastian.pdb
 C:\Users\rs_va\OneDrive\Desktop\pc2_vargasmedinaRenatoSebastian\obj\Debug\net8.0\pc2_vargasmedinaRenatoSebastian.genruntimeconfig.cache
 C:\Users\rs_va\OneDrive\Desktop\pc2_vargasmedinaRenatoSebastian\obj\Debug\net8.0\ref\pc2_vargasmedinaRenatoSebastian.dll
+C:\Users\rs_va\OneDrive\Desktop\pc2_vargasmedinaRenatoSebastian\bin\Debug\net8.0\Microsoft.Extensions.Caching.StackExchangeRedis.dll
+C:\Users\rs_va\OneDrive\Desktop\pc2_vargasmedinaRenatoSebastian\bin\Debug\net8.0\Pipelines.Sockets.Unofficial.dll
+C:\Users\rs_va\OneDrive\Desktop\pc2_vargasmedinaRenatoSebastian\bin\Debug\net8.0\StackExchange.Redis.dll

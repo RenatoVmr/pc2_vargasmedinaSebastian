@@ -1,0 +1,11 @@
+@model (int Id, string Titulo)?
+
+@if (Model.HasValue)
+{
+    <li class="nav-item">
+        <a class="nav-link text-dark" asp-controller="Catalogo" asp-action="Detalle" asp-route-id="@Model.Value.Id" 
+           title="Volver al último inmueble visitado">
+            <i class="fas fa-history"></i> Volver a "@Model.Value.Titulo"
+        </a>
+    </li>
+}

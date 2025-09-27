@@ -2,20 +2,45 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using pc2_vargasmedinaRenatoSebastian.Data;
 using pc2_vargasmedinaRenatoSebastian.Models;
+using pc2_vargasmedinaRenatoSebastian.Services;
 
 namespace pc2_vargasmedinaRenatoSebastian.Controllers
 {
     public class CatalogoController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly ICacheService _cacheService;
+        private readonly ISessionService _sessionService;
 
-        public CatalogoController(ApplicationDbContext context)
+        public CatalogoController(ApplicationDbContext context, ICacheService cacheService, ISessionService sessionService)
         {
             _context = context;
+            _cacheService = cacheService;
+            _sessionService = sessionService;
         }
 
-        public async Task<IActionResult> Index(FiltrosCatalogo filtros)
+        public async Task<IActionResult> Index(FiltrosCatalogo? filtros)
         {
+            // Si no se enviaron filtros, intentar restaurar de la sesión
+            if (filtros == null || EsFiltroVacio(filtros))
+            {
+                var filtrosSesion = _sessionService.ObtenerFiltrosCatalogo();
+                if (filtrosSesion != null)
+                {
+                    filtros = filtrosSesion;
+                }
+                else
+                {
+                    filtros = new FiltrosCatalogo();
+                }
+            }
+
+            // Guardar filtros en sesión si son válidos
+            if (filtros != null && !EsFiltroVacio(filtros))
+            {
+                _sessionService.GuardarFiltrosCatalogo(filtros);
+            }
+
             // Validaciones server-side
             if (filtros.PrecioMin.HasValue && filtros.PrecioMin < 0)
             {
@@ -37,6 +62,17 @@ namespace pc2_vargasmedinaRenatoSebastian.Controllers
                 ModelState.AddModelError("", "El precio mínimo no puede ser mayor al precio máximo");
             }
 
+            // Generar clave de caché basada en filtros
+            var cacheKey = GenerarClaveCacheInmuebles(filtros);
+            
+            // Intentar obtener de caché primero
+            var viewModelCache = await _cacheService.GetAsync<CatalogoViewModel>(cacheKey);
+            if (viewModelCache != null)
+            {
+                return View(viewModelCache);
+            }
+
+            // Si no está en caché, ejecutar consulta
             var query = _context.Inmuebles.Where(i => i.Activo);
 
             // Aplicar filtros
@@ -93,6 +129,9 @@ namespace pc2_vargasmedinaRenatoSebastian.Controllers
                 CiudadesDisponibles = ciudadesDisponibles
             };
 
+            // Guardar en caché por 60 segundos
+            await _cacheService.SetAsync(cacheKey, viewModel, TimeSpan.FromSeconds(60));
+
             return View(viewModel);
         }
 
@@ -106,6 +145,9 @@ namespace pc2_vargasmedinaRenatoSebastian.Controllers
                 return NotFound();
             }
 
+            // Guardar como último inmueble visitado en sesión
+            _sessionService.GuardarUltimoInmueble(inmueble.Id, inmueble.Titulo);
+
             // Verificar si tiene reserva activa
             var tieneReservaActiva = await _context.Reservas
                 .AnyAsync(r => r.InmuebleId == id && r.FechaExpiracion > DateTime.Now);
@@ -113,6 +155,33 @@ namespace pc2_vargasmedinaRenatoSebastian.Controllers
             ViewBag.TieneReservaActiva = tieneReservaActiva;
 
             return View(inmueble);
+        }
+
+        private string GenerarClaveCacheInmuebles(FiltrosCatalogo filtros)
+        {
+            var partes = new[]
+            {
+                "inmuebles_catalogo",
+                filtros.Ciudad ?? "all",
+                filtros.Tipo?.ToString() ?? "all",
+                filtros.PrecioMin?.ToString() ?? "0",
+                filtros.PrecioMax?.ToString() ?? "max",
+                filtros.DormitoriosMin?.ToString() ?? "0",
+                filtros.Pagina.ToString(),
+                filtros.ElementosPorPagina.ToString()
+            };
+            
+            return string.Join("_", partes);
+        }
+
+        private bool EsFiltroVacio(FiltrosCatalogo filtros)
+        {
+            return string.IsNullOrEmpty(filtros.Ciudad) &&
+                   !filtros.Tipo.HasValue &&
+                   !filtros.PrecioMin.HasValue &&
+                   !filtros.PrecioMax.HasValue &&
+                   !filtros.DormitoriosMin.HasValue &&
+                   filtros.Pagina <= 1;
         }
     }
 }
