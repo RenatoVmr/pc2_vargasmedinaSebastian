@@ -1,8 +1,91 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Portal Inmobiliario";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="hero-section bg-primary text-white text-center py-5 mb-5 rounded">
+    <div class="container">
+        <h1 class="display-4 mb-3">Portal Inmobiliario</h1>
+        <p class="lead mb-4">Encuentra el inmueble perfecto para ti. Departamentos, casas, oficinas y locales comerciales.</p>
+        <a asp-controller="Catalogo" asp-action="Index" class="btn btn-light btn-lg">
+            <i class="fas fa-search me-2"></i>Explorar catálogo
+        </a>
+    </div>
 </div>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-4 text-center mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-building fa-3x text-primary mb-3"></i>
+                    <h4>Amplio catálogo</h4>
+                    <p class="card-text">Encuentra departamentos, casas, oficinas y locales comerciales en las mejores ubicaciones.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-calendar-check fa-3x text-success mb-3"></i>
+                    <h4>Agenda tu visita</h4>
+                    <p class="card-text">Solicita visitas de manera fácil y rápida. Nuestros asesores te atenderán en horario laboral.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 text-center mb-4">
+            <div class="card h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <i class="fas fa-bookmark fa-3x text-warning mb-3"></i>
+                    <h4>Reserva inmediata</h4>
+                    <p class="card-text">Reserva el inmueble que te guste por 48 horas mientras completas la documentación.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12 text-center">
+            <h3 class="mb-4">¿Cómo funciona?</h3>
+        </div>
+        <div class="col-md-3 text-center mb-3">
+            <div class="rounded-circle bg-primary text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                <span class="h4 mb-0">1</span>
+            </div>
+            <h5>Explora</h5>
+            <p>Navega por nuestro catálogo y usa los filtros para encontrar lo que buscas.</p>
+        </div>
+        <div class="col-md-3 text-center mb-3">
+            <div class="rounded-circle bg-success text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                <span class="h4 mb-0">2</span>
+            </div>
+            <h5>Agenda</h5>
+            <p>Solicita una visita al inmueble que te interese en el horario que prefieras.</p>
+        </div>
+        <div class="col-md-3 text-center mb-3">
+            <div class="rounded-circle bg-warning text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                <span class="h4 mb-0">3</span>
+            </div>
+            <h5>Reserva</h5>
+            <p>Si te gusta, reserva el inmueble por 48 horas para asegurar tu oportunidad.</p>
+        </div>
+        <div class="col-md-3 text-center mb-3">
+            <div class="rounded-circle bg-info text-white d-inline-flex align-items-center justify-content-center mb-3" style="width: 60px; height: 60px;">
+                <span class="h4 mb-0">4</span>
+            </div>
+            <h5>Cierra</h5>
+            <p>Completa la documentación con nuestros asesores y cierra tu negocio.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+    }
+    .card {
+        transition: transform 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-5px);
+    }
+</style>

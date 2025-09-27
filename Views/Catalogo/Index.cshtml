@@ -1,0 +1,183 @@
+@model pc2_vargasmedinaRenatoSebastian.Models.CatalogoViewModel
+@using pc2_vargasmedinaRenatoSebastian.Models
+
+@{
+    ViewData["Title"] = "Catálogo de Inmuebles";
+}
+
+<div class="container">
+    <h1 class="mb-4">@ViewData["Title"]</h1>
+
+    <!-- Formulario de filtros -->
+    <form method="get" asp-controller="Catalogo" asp-action="Index" class="mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Filtros de búsqueda</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="@Model.Filtros.Ciudad">Ciudad</label>
+                            <input asp-for="@Model.Filtros.Ciudad" class="form-control" placeholder="Buscar por ciudad..." />
+                            <span asp-validation-for="@Model.Filtros.Ciudad" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="form-group">
+                            <label asp-for="@Model.Filtros.Tipo">Tipo</label>
+                            <select asp-for="@Model.Filtros.Tipo" class="form-control">
+                                <option value="">Todos los tipos</option>
+                                <option value="@TipoInmueble.Departamento">Departamento</option>
+                                <option value="@TipoInmueble.Casa">Casa</option>
+                                <option value="@TipoInmueble.Oficina">Oficina</option>
+                                <option value="@TipoInmueble.Local">Local</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label asp-for="@Model.Filtros.PrecioMin">Precio Mín.</label>
+                            <input asp-for="@Model.Filtros.PrecioMin" type="number" step="0.01" min="0" class="form-control" placeholder="0" />
+                            <span asp-validation-for="@Model.Filtros.PrecioMin" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label asp-for="@Model.Filtros.PrecioMax">Precio Máx.</label>
+                            <input asp-for="@Model.Filtros.PrecioMax" type="number" step="0.01" min="0" class="form-control" placeholder="999999" />
+                            <span asp-validation-for="@Model.Filtros.PrecioMax" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <div class="form-group">
+                            <label asp-for="@Model.Filtros.DormitoriosMin">Dormitorios ≥</label>
+                            <input asp-for="@Model.Filtros.DormitoriosMin" type="number" min="0" max="20" class="form-control" placeholder="0" />
+                            <span asp-validation-for="@Model.Filtros.DormitoriosMin" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Buscar</button>
+                        <a asp-controller="Catalogo" asp-action="Index" class="btn btn-secondary">Limpiar</a>
+                    </div>
+                </div>
+                
+                <!-- Mostrar errores de validación -->
+                <div asp-validation-summary="All" class="text-danger mt-2"></div>
+            </div>
+        </div>
+    </form>
+
+    <!-- Resultados -->
+    <div class="row">
+        <div class="col-12">
+            <p class="text-muted">
+                Mostrando @Model.Inmuebles.Count() de @Model.TotalItems inmuebles 
+                @if (Model.TotalPaginas > 1)
+                {
+                    <span>(Página @Model.Filtros.Pagina de @Model.TotalPaginas)</span>
+                }
+            </p>
+        </div>
+    </div>
+
+    @if (Model.Inmuebles.Any())
+    {
+        <div class="row">
+            @foreach (var inmueble in Model.Inmuebles)
+            {
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100">
+                        @if (!string.IsNullOrEmpty(inmueble.Imagen))
+                        {
+                            <img src="@inmueble.Imagen" class="card-img-top" alt="@inmueble.Titulo" style="height: 200px; object-fit: cover;">
+                        }
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title">@inmueble.Titulo</h5>
+                            <p class="card-text">
+                                <strong>Tipo:</strong> @inmueble.Tipo<br>
+                                <strong>Ciudad:</strong> @inmueble.Ciudad<br>
+                                <strong>Dormitorios:</strong> @inmueble.Dormitorios<br>
+                                <strong>Baños:</strong> @inmueble.Banos<br>
+                                <strong>M²:</strong> @inmueble.MetrosCuadrados.ToString("N1")
+                            </p>
+                            <div class="mt-auto">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h4 class="text-success mb-0">$@inmueble.Precio.ToString("N0")</h4>
+                                    <a asp-controller="Catalogo" asp-action="Detalle" asp-route-id="@inmueble.Id" 
+                                       class="btn btn-primary">Ver detalle</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Paginación -->
+        @if (Model.TotalPaginas > 1)
+        {
+            <nav aria-label="Paginación del catálogo">
+                <ul class="pagination justify-content-center">
+                    @if (Model.TienePaginaAnterior)
+                    {
+                        <li class="page-item">
+                            <a class="page-link" 
+                               asp-controller="Catalogo" 
+                               asp-action="Index"
+                               asp-route-pagina="@(Model.Filtros.Pagina - 1)"
+                               asp-route-ciudad="@Model.Filtros.Ciudad"
+                               asp-route-tipo="@Model.Filtros.Tipo"
+                               asp-route-preciomin="@Model.Filtros.PrecioMin"
+                               asp-route-preciomax="@Model.Filtros.PrecioMax"
+                               asp-route-dormitoriosmin="@Model.Filtros.DormitoriosMin">Anterior</a>
+                        </li>
+                    }
+
+                    @for (int i = Math.Max(1, Model.Filtros.Pagina - 2); i <= Math.Min(Model.TotalPaginas, Model.Filtros.Pagina + 2); i++)
+                    {
+                        <li class="page-item @(i == Model.Filtros.Pagina ? "active" : "")">
+                            <a class="page-link"
+                               asp-controller="Catalogo" 
+                               asp-action="Index"
+                               asp-route-pagina="@i"
+                               asp-route-ciudad="@Model.Filtros.Ciudad"
+                               asp-route-tipo="@Model.Filtros.Tipo"
+                               asp-route-preciomin="@Model.Filtros.PrecioMin"
+                               asp-route-preciomax="@Model.Filtros.PrecioMax"
+                               asp-route-dormitoriosmin="@Model.Filtros.DormitoriosMin">@i</a>
+                        </li>
+                    }
+
+                    @if (Model.TienePaginaSiguiente)
+                    {
+                        <li class="page-item">
+                            <a class="page-link"
+                               asp-controller="Catalogo" 
+                               asp-action="Index"
+                               asp-route-pagina="@(Model.Filtros.Pagina + 1)"
+                               asp-route-ciudad="@Model.Filtros.Ciudad"
+                               asp-route-tipo="@Model.Filtros.Tipo"
+                               asp-route-preciomin="@Model.Filtros.PrecioMin"
+                               asp-route-preciomax="@Model.Filtros.PrecioMax"
+                               asp-route-dormitoriosmin="@Model.Filtros.DormitoriosMin">Siguiente</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    }
+    else
+    {
+        <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading">No se encontraron inmuebles</h4>
+            <p>No hay inmuebles que coincidan con los filtros seleccionados. Intenta modificar los criterios de búsqueda.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
